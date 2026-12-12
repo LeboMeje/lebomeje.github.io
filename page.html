@@ -661,6 +661,24 @@ html[data-theme=dark]{--edge:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px 
 .bar,html[data-theme=dark] .bar{position:sticky;top:8px;z-index:30}
 @media (max-width:640px){.bar,html[data-theme=dark] .bar{position:sticky;top:6px}}
 .bar .wrap{background:var(--glass-strong)}
+/* Basic and Advanced: Basic hides the detailed forecast chart and the cards beside it */
+html[data-mode=basic] .two{display:none}
+.modeseg{flex:none}
+.modeseg button{font:600 14px/1 var(--body);padding:8px 13px}
+.modeseg button[aria-pressed=true]{background:var(--lens);box-shadow:var(--lens-shadow);color:var(--ink)}
+@media (max-width:980px){
+  .bar .wrap{grid-template-columns:auto 1fr auto}
+  .live{grid-column:1/3;grid-row:2;min-width:0}
+  .modeseg{grid-column:3;grid-row:2;justify-self:end}
+}
+@media (max-width:520px){
+  .bar .wrap{grid-template-columns:auto 1fr auto}
+  .live{grid-column:1/3;grid-row:2}
+  .live .long{display:none}
+  .modeseg{grid-column:3;grid-row:2}
+  .modeseg button{padding:7px 11px;font-size:13.5px}
+}
+@media (max-width:980px){.hbtns{justify-self:end}}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
@@ -669,7 +687,9 @@ html[data-theme=dark]{--edge:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px 
 <script>
 (function(){var t=null;try{t=localStorage.getItem("mvu-theme")}catch(e){}
 if(t!=="dark"&&t!=="light")t="light";
-document.documentElement.setAttribute("data-theme",t)})();
+document.documentElement.setAttribute("data-theme",t);
+var m="basic";try{if(localStorage.getItem("mvu-mode")==="advanced")m="advanced"}catch(e){}
+document.documentElement.setAttribute("data-mode",m)})();
 </script>
 </head>
 <body>
@@ -677,6 +697,9 @@ document.documentElement.setAttribute("data-theme",t)})();
   <a class="home" href="https://kelloggantarcticatrek.world/" aria-label="Kellogg Antarctica Trek home page"><span class="logo"><img src="logo.png" alt="" width="24" height="24"></span><span>Kellogg Antarctica Trek</span></a>
   <div class="name">MV Ushuaia</div>
   <div class="live"><i class="dot" id="dot"></i><span id="fresh">Loading</span></div>
+  <div class="seg modeseg" role="group" aria-label="How much detail to show">
+    <button id="m-basic" aria-pressed="true">Basic</button><button id="m-adv" aria-pressed="false">Advanced</button>
+  </div>
   <div class="hbtns">
     <button class="hbtn" id="unitbtn" aria-label="Switch units"></button>
     <button class="hbtn icon" id="themebtn" aria-label="Switch between light and dark"></button>
@@ -900,7 +923,7 @@ function renderIntro() {
 function renderFresh() {
   const a = nowS() - fixT(), old = a > 3 * 3600 || DATA.ship.stale;
   $("dot").className = "dot" + (old ? " old" : "");
-  $("fresh").textContent = `Updated ${ago(a)}, ${tHour(nowS())} ship time`;
+  $("fresh").innerHTML = `Updated ${ago(a)}<span class="long">, ${tHour(nowS())} ship time</span>`;
   const w = $("warn");
   if (a > 6 * 3600) { w.hidden = false; w.textContent = `The ship's position hasn't updated since ${tBoth(fixT())} ship time. Ships often drop off public tracking far from land, so the forecast below carries on from the planned route.`; }
   else w.hidden = true;
@@ -1309,7 +1332,7 @@ function renderDays() {
     const dt = shipDate(dayStart(D.d) + 43200), short = D.place.includes("Drake") ? "Drake" : D.place.includes("Shetland") ? "Shetlands" : D.place.includes("Peninsula") ? "Peninsula" : D.place;
     return `<button class="tile${D.d === today ? " today" : ""}${past ? " past" : ""}" data-d="${D.d}" aria-label="${esc(DOWL[dt.getUTCDay()] + " " + D.d + ", " + D.place + ", " + tag[1])}"><span class="dow">${DOW[dt.getUTCDay()]}</span><b>${D.d}</b><span class="pl">${esc(short)}</span><i style="background:${tag[0] || "var(--track)"}"></i><em>${tag[1]}</em><span class="sb">${sub}</span></button>`;
   }).join("");
-  $("daylist").querySelectorAll("button").forEach(b => b.onclick = () => { const A = DATA.along; selT = clamp(dayStart(+b.dataset.d) + 43200, A[0].t, A[A.length-1].t); renderSel(); $("chart").scrollIntoView({behavior: still.matches ? "auto" : "smooth", block: "center"}); });
+  $("daylist").querySelectorAll("button").forEach(b => b.onclick = () => { const A = DATA.along; selT = clamp(dayStart(+b.dataset.d) + 43200, A[0].t, A[A.length-1].t); renderSel(); if (mode === "basic" && tab === "ship") setTab("waves"); (mode === "basic" ? $("wavebox") : $("chart")).scrollIntoView({behavior: still.matches ? "auto" : "smooth", block: "center"}); });
 }
 
 /* ---------- static bits ---------- */
@@ -1323,6 +1346,14 @@ function renderSources() {
 }
 
 /* ---------- wiring ---------- */
+let mode = "basic";
+try { mode = localStorage.getItem("mvu-mode") === "advanced" ? "advanced" : "basic"; } catch (e) {}
+function setMode(m, save) {
+  mode = m; document.documentElement.setAttribute("data-mode", m);
+  if (save) try { localStorage.setItem("mvu-mode", m); } catch (e) {}
+  $("m-basic").setAttribute("aria-pressed", m === "basic"); $("m-adv").setAttribute("aria-pressed", m === "advanced");
+  if (m === "advanced" && DATA) { renderChart(); renderSel(); }
+}
 function setUnits(u) { units = u; try { localStorage.setItem("mvu-units", u); } catch (e) {} $("unitbtn").textContent = u === "us" ? "ft, °F" : "m, °C"; $("unitbtn").title = u === "us" ? "Switch to metres and °C" : "Switch to feet and °F"; renderAll(); }
 function renderAll() {
   renderFresh(); renderIntro(); setScene(); renderChart(); renderTabs(); renderDays(); renderSources(); renderSel();
@@ -1336,8 +1367,9 @@ async function refresh() {
 }
 if (!DATA || !COAST) { document.querySelector("main").innerHTML = '<p style="padding:40px 0">The voyage data has not been generated yet. Run update.py.</p>'; return; }
 $("unitbtn").onclick = () => setUnits(units === "us" ? "si" : "us");
+$("m-basic").onclick = () => setMode("basic", true); $("m-adv").onclick = () => setMode("advanced", true);
 $("themebtn").onclick = () => setTheme(theme === "dark" ? "light" : "dark", true);
-setTheme(theme, false); setUnits(units);
+setTheme(theme, false); setUnits(units); setMode(mode, false);
 requestAnimationFrame(loop);
 still.addEventListener("change", () => requestAnimationFrame(loop));
 let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(renderChart, 120); }).observe($("chart"));
