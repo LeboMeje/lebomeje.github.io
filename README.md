@@ -17,7 +17,7 @@ A live page for the Kellogg Antarctica Trek (10 to 19 December 2026): where the 
 
 ## How it works
 
-`update.py` runs every 20 minutes on GitHub Actions. Each run:
+`update.py` runs every 10 minutes on GitHub Actions. Each run:
 
 1. Reads the ship's position, speed and track from [CruiseMapper](https://www.cruisemapper.com/?imo=6901907).
 2. Pulls wave and weather forecasts from [Open-Meteo](https://open-meteo.com/) for a grid over the Drake Passage (at most once every 3 hours).
@@ -36,7 +36,7 @@ The same code is also pushed to [`tracker-data`](https://github.com/kelloggantar
 | `page.html` | The page template (HTML, CSS and JavaScript in one file). |
 | `coast.json` | Coastline for the map, cut from Natural Earth by `build_coast.py`. |
 | `assets/` | Files copied into the site as they are (logo). |
-| `.github/workflows/update.yml` | The 20-minute schedule and the Pages deploy. |
+| `.github/workflows/update.yml` | The 10-minute schedule and the Pages deploy. |
 
 ## Run it locally
 

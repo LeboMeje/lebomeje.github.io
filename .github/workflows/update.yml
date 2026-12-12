@@ -1,9 +1,9 @@
-# Refreshes the ship position and forecast every 20 minutes (at :07, :27 and :47) and republishes the page.
+# Refreshes the ship position and forecast every 10 minutes (at :07, :17, :27, :37, :47 and :57) and republishes the page.
 name: update
 on:
   schedule:
-    # off the busy :00/:20/:40 marks, where GitHub delays or drops scheduled runs
-    - cron: "7,27,47 * * * *"
+    # off the busy round-number minutes, where GitHub delays or drops scheduled runs
+    - cron: "7,17,27,37,47,57 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
