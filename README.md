@@ -13,7 +13,7 @@ A live page for the Kellogg Antarctica Trek (10 to 19 December 2026): where the 
 - **Ship:** the ship's track with its position at noon each day and its previous voyage.
 - **The ride ahead:** wave height and wind where the ship is expected to be at each hour.
 - **Day strip:** one tile per day of the voyage.
-- Light and dark themes (dark by default on phones) and a units switch. Both are remembered in the browser.
+- Light and dark themes (light by default) and a units switch. Both are remembered in the browser.
 
 ## How it works
 
