@@ -347,6 +347,32 @@ summary{font:600 16px var(--body)}
   .live{grid-row:auto}
   .bar .seg{justify-self:start}
 }
+.chips{display:flex;flex-wrap:wrap;gap:4px 16px;padding:2px 10px 9px;font-size:14.5px;color:var(--ink2)}
+.chips span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.chips i{width:11px;height:11px;border-radius:50%;flex:none}
+.chips b{font-weight:600;color:var(--ink)}
+#ctl-wave[hidden],#ctl-ship[hidden]{display:none}
+.shipinfo{display:grid;grid-template-columns:repeat(6,auto);justify-content:space-between;gap:10px 22px;padding:10px 12px 11px}
+.shipinfo div span{display:block;font-size:13.5px;color:var(--muted);line-height:1.2}
+.shipinfo div b{font:600 16.5px/1.25 var(--body);color:var(--ink);white-space:nowrap}
+.shipinfo a{align-self:center;font-weight:600;font-size:14.5px;white-space:nowrap}
+#map .daymark{font:600 15px var(--body);fill:#22344C;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+@media (max-width:980px){.shipinfo{grid-template-columns:repeat(3,auto);padding:10px 6px}}
+@media (max-width:640px){
+  .shipinfo{grid-template-columns:1fr 1fr;justify-content:stretch}
+  .chips{padding:4px 4px 6px;gap:6px 14px;font-size:14px}
+  .tl{padding:8px 4px 6px;gap:10px}
+  #map .daymark{font-size:22px}
+  .readout{grid-template-columns:1fr 1fr;gap:10px 14px}
+  .chartbox{padding:16px 14px 14px}
+  .daytiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  h1{font-size:30px}
+}
+.seg button{white-space:nowrap}
+@media (max-width:640px){
+  #scene g[font-size]{display:none}
+  .tabs{justify-content:space-between}.tabs button{padding:9px 9px;font-size:14.5px}
+}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
@@ -366,7 +392,7 @@ document.documentElement.setAttribute("data-theme",t)})();
     <button id="t-light" aria-pressed="true">Light</button><button id="t-dark" aria-pressed="false">Dark</button>
   </div>
   <div class="seg" role="group" aria-label="Units">
-    <button id="u-us" aria-pressed="true">Feet, °F</button><button id="u-si" aria-pressed="false">Metres, °C</button>
+    <button id="u-us" aria-pressed="true">ft, °F</button><button id="u-si" aria-pressed="false">m, °C</button>
   </div>
 </div></header>
 
@@ -377,7 +403,6 @@ document.documentElement.setAttribute("data-theme",t)})();
       <p class="day" id="dayline"></p>
       <h1 id="headline"></h1>
       <p class="sub" id="sub"></p>
-      <div class="days10" id="days10" aria-hidden="true"></div>
     </div>
     <div class="facts" id="facts"></div>
   </section>
@@ -387,13 +412,17 @@ document.documentElement.setAttribute("data-theme",t)})();
     <div id="wavebox">
       <svg id="map" viewBox="0 0 1260 840" role="img" aria-label="Wave height map from Ushuaia to the Antarctic Peninsula with the ship and its route"></svg>
       <div class="mapctl">
-      <div class="tl">
-        <button class="btn" id="play">Play</button>
-        <input type="range" id="tslider" min="0" max="100" step="1" aria-label="Forecast time">
-        <b id="tlabel"></b>
-      </div>
-      <div class="ramp" id="ramp"></div>
-      <div class="rampcap" id="rampcap"></div>
+        <div id="ctl-wave">
+          <div class="tl">
+            <button class="btn" id="play">Play</button>
+            <input type="range" id="tslider" min="0" max="100" step="1" aria-label="Forecast time">
+            <b id="tlabel"></b>
+          </div>
+          <div class="chips" id="legend"></div>
+        </div>
+        <div id="ctl-ship" hidden>
+          <div class="shipinfo" id="shipinfo"></div>
+        </div>
       </div>
     </div>
     <iframe id="live" hidden title="Live map" loading="eager" referrerpolicy="no-referrer" allowfullscreen></iframe>
@@ -551,7 +580,6 @@ function renderIntro() {
   else if (S.phase === "beagle") h = d <= 11 ? "Sailing down the Beagle Channel." : "Back in the Beagle Channel.";
   else h = "In port at Ushuaia.";
   $("headline").textContent = h; $("sub").textContent = trend;
-  $("days10").innerHTML = DATA.days.map(x => `<i class="${x.d < d ? "done" : x.d === d ? "now" : ""}"></i>`).join("");
   const f = [];
   f.push([`<i style="background:${LV[lv].c}"></i>${sh ? "Sheltered" : U.wave(r.wave)}`, sh ? "calm water among the islands" : `waves, ${LV[lv].k.toLowerCase()}`]);
   f.push([U.wind(r.wind), `wind, gusts ${U.wind(r.gust)}`]);
@@ -637,14 +665,13 @@ const TABS = [
   {k:"waves", n:"Waves", o:"waves", p:"ecmwfWaves"},
   {k:"wind", n:"Wind", o:"wind", p:"ecmwf"},
   {k:"gust", n:"Gusts", o:"gust", p:"ecmwf"},
-  {k:"rain", n:"Rain and snow", o:"rain", p:"ecmwf"},
-  {k:"temp", n:"Temperature", o:"temp", p:"ecmwf"},
-  {k:"ship", n:"Ship tracker"},
+  {k:"rain", n:"Rain", o:"rain", p:"ecmwf"},
+  {k:"temp", n:"Temp", o:"temp", p:"ecmwf"},
+  {k:"ship", n:"Ship"},
 ];
 let tab = "waves", liveKey = "";
 function liveSrc() {
   const S = DATA.ship, la = S.lat.toFixed(1), lo = S.lon.toFixed(1), T = TABS.find(x => x.k === tab);
-  if (tab === "ship") return "https://www.cruisemapper.com/?imo=6901907";
   return `https://embed.windy.com/embed2.html?lat=${la}&lon=${lo}&detailLat=${la}&detailLon=${lo}&zoom=5&level=surface`
     + `&overlay=${T.o}&product=${T.p}&menu=&message=true&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=`
     + `&metricWind=${units === "us" ? "mph" : "kt"}&metricTemp=${encodeURIComponent(units === "us" ? "°F" : "°C")}&radarRange=-1`;
@@ -652,11 +679,12 @@ function liveSrc() {
 function renderTabs() {
   $("tabs").innerHTML = TABS.map((t, i) => `${i === TABS.length - 1 ? '<span class="gap"></span>' : ""}<button data-k="${t.k}" aria-pressed="${t.k === tab}">${t.n}</button>`).join("");
   $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => { tab = b.dataset.k; renderTabs(); });
-  const ours = tab === "waves";
+  const ours = tab === "waves" || tab === "ship";
   $("wavebox").hidden = !ours; $("live").hidden = ours;
   if (ours) { renderMap(); renderSel(); }
   else { stopPlay(); const src = liveSrc(); if (src !== liveKey) { liveKey = src; $("live").src = src; } }
-  $("mapnote").textContent = ours ? "Wave forecast with the ship's real track and planned route. Point at the sea to read a height; drag the slider or press Play to run the week."
+  $("mapnote").textContent = tab === "ship" ? "The ship's real track from CruiseMapper, with where it was at noon each day. The thin grey line is its previous voyage."
+    : ours ? "Wave forecast with the ship's real track and planned route. Point at the sea to read a height; drag the slider or press Play to run the week."
     : tab === "ship" ? "CruiseMapper's live tracker: the ship's real track and the other ships nearby."
     : "Live Windy map. The pin is the ship. Drag, zoom, and press play to run the forecast forward.";
 }
@@ -670,13 +698,15 @@ function color(v) {
   for (let i = 1; i < s.length; i++) if (v <= s[i][0]) { const f = (v - s[i-1][0]) / (s[i][0] - s[i-1][0]), a = hex(s[i-1][1]), b = hex(s[i][1]); return a.map((x, j) => Math.round(lerp(x, b[j], f))); }
   return hex(s[s.length-1][1]);
 }
+const HULL = "M0 -21C7 -12 9.5 -3 9.5 7V15.5Q9.5 20 5 20H-5Q-9.5 20 -9.5 15.5V7C-9.5 -3 -7 -12 0 -21Z";   // ship seen from above, bow up
+const brg = (a, b) => { const R = Math.PI / 180, y = Math.sin((b[1] - a[1]) * R) * Math.cos(b[0] * R), x = Math.cos(a[0] * R) * Math.sin(b[0] * R) - Math.sin(a[0] * R) * Math.cos(b[0] * R) * Math.cos((b[1] - a[1]) * R); return (Math.atan2(y, x) / R + 360) % 360; };
 let FIELD = null, tipAt = null, VB = [0, 0, 1260, 840];
 function buildMap() {
   const land = COAST.map(r => "M" + r.map(p => `${px(p[0]).toFixed(1)} ${py(p[1]).toFixed(1)}`).join("L") + "Z").join("");
   let grat = "";
   for (let la = -55; la >= -65; la -= 5) grat += `<path d="M0 ${py(la)}H1260" stroke="#fff" stroke-opacity=".5"/><text class="lbl grat" x="1252" y="${py(la) - 5}" text-anchor="end">${-la}°S</text>`;
   for (let lo = -80; lo <= -45; lo += 10) grat += `<path d="M${px(lo)} 0V840" stroke="#fff" stroke-opacity=".5"/><text class="lbl grat" x="${px(lo) + 5}" y="832">${-lo}°W</text>`;
-  const places = [[-54.81,-68.30,"Ushuaia",-10,-10,"end"],[-55.98,-67.27,"Cape Horn",-11,7,"end"],[-62.25,-59.0,"South Shetland Islands",14,-10,"start"],[-65.3,-63.6,"Antarctic Peninsula",-14,20,"end"]];
+  const places = [[-54.81,-68.30,"Ushuaia",-10,-10,"end"],[-55.98,-67.27,"Cape Horn",-11,7,"end"],[-62.25,-59.0,"South Shetlands",14,-10,"start"],[-65.3,-63.6,"Antarctic Peninsula",-14,20,"end"]];
   $("map").innerHTML = `
     <defs><clipPath id="mc"><rect width="1260" height="840"/></clipPath></defs>
     <g clip-path="url(#mc)">
@@ -684,11 +714,15 @@ function buildMap() {
       ${grat}
       <path d="${land}" fill="#fff" stroke="#7F93A8" stroke-width="1" stroke-linejoin="round"/>
       <text class="lbl water" style="fill:#22445F" x="${px(-66.5)}" y="${py(-59.6)}" text-anchor="middle" transform="rotate(-58 ${px(-66.5)} ${py(-59.6)})">Drake Passage</text>
+      <path id="prev" fill="none" stroke="#5E7186" stroke-width="2" stroke-opacity=".75" stroke-linejoin="round"/>
       <path id="ahead" fill="none" stroke="#122949" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/>
       <path id="sailed" fill="none" stroke="#122949" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
       ${places.map((p, i) => `<circle cx="${px(p[1])}" cy="${py(p[0])}" r="${i < 3 ? 4 : 0}" fill="#122949"/><text class="lbl" x="${px(p[1]) + p[3]}" y="${py(p[0]) + p[4]}" text-anchor="${p[5]}">${p[2]}</text>`).join("")}
-      <g id="ghost" hidden><circle r="12" fill="#fff" fill-opacity=".9" stroke="#122949" stroke-width="3.5"/><text class="lbl" x="19" y="7" id="ghostlbl" style="font-weight:600"></text></g>
-      <g id="shipm"><circle class="ping" r="7" fill="none" stroke="#F97A1F" stroke-width="3"/><circle r="11" fill="#F97A1F" stroke="#fff" stroke-width="3"/><text class="lbl" x="18" y="-12" style="font-weight:700;fill:#B4520C">MV Ushuaia</text></g>
+      <g id="ghost" hidden><g id="ghosticon"><path d="${HULL}" fill="#fff" fill-opacity=".92" stroke="#122949" stroke-width="3" stroke-linejoin="round"/></g><text class="lbl" x="24" y="7" id="ghostlbl" style="font-weight:600"></text></g>
+      <g id="shipm"><circle class="ping" r="7" fill="none" stroke="#F97A1F" stroke-width="3"/>
+        <g id="shipicon" style="filter:drop-shadow(0 2px 3px rgba(10,20,40,.45))"><path d="${HULL}" fill="#F97A1F" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/><path d="M-4.5 3h9v8.5h-9z" fill="#fff" fill-opacity=".92"/><path d="M0 -12.5V-3" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-opacity=".85"/></g>
+        <text class="lbl" x="24" y="-14" style="font-weight:700;fill:#B4520C">MV Ushuaia</text></g>
+      <g id="daymarks"></g>
       <text class="tip" id="tip"></text>
     </g>`;
   const svg = $("map");
@@ -703,8 +737,6 @@ function buildMap() {
   wireRamp();
 }
 function wireRamp() {
-  const mx = STOPS[STOPS.length-1][0];
-  $("ramp").style.background = `linear-gradient(90deg,${STOPS.map(x => `${x[1]} ${(x[0] / mx * 100).toFixed(0)}%`).join(",")})`;
   $("tslider").oninput = e => { stopPlay(); const G = DATA.grid.times; selT = Math.round(lerp(G[0], G[G.length-1], e.target.value / 100) / 1800) * 1800; renderSel(); };
   $("play").onclick = () => playing ? stopPlay() : startPlay();
 }
@@ -724,7 +756,7 @@ function valAt(lon, lat) {
 }
 function drawTip() {
   const t = $("tip"); if (!t) return;
-  if (!tipAt) { t.textContent = ""; return; }
+  if (!tipAt || tab !== "waves") { t.textContent = ""; return; }
   const lon = MW + tipAt[0] / (KX * SC), lat = MN - tipAt[1] / SC, v = valAt(lon, lat), lv = TH.filter(x => v >= x).length;
   const right = tipAt[0] > VB[0] + VB[2] * .7;
   t.setAttribute("x", tipAt[0] + (right ? -16 : 16)); t.setAttribute("y", tipAt[1] - 14); t.setAttribute("text-anchor", right ? "end" : "start");
@@ -759,19 +791,40 @@ function renderMap() {
   $("sailed").setAttribute("d", line(DATA.track));
   $("ahead").setAttribute("d", line(DATA.route.map(r => [r[1], r[2]])));
   $("shipm").setAttribute("transform", `translate(${px(DATA.ship.lon)} ${py(DATA.ship.lat)})`);
-  const mx = STOPS[STOPS.length-1][0], marks = [[0, "Calm"], [TH[0], `Gentle, ${U.wave(TH[0])}`], [TH[1], `Rolling, ${U.wave(TH[1])}`], [TH[2], `Rough, ${U.wave(TH[2])}`], [TH[3], `Very rough, ${U.wave(TH[3])}`]];
-  const narrow = VB[2] < 1000;
-  $("rampcap").innerHTML = marks.filter((m, i) => !(narrow && i === 1)).map(m => `<span style="left:${m[0] / mx * 100}%">${narrow ? m[1].split(",")[0] : m[1]}</span>`).join("");
+  const T = DATA.track, here = [DATA.ship.lat, DATA.ship.lon], back = T.length > 3 ? T[T.length - 3] : null, nxt = DATA.route[1];
+  $("shipicon").setAttribute("transform", `rotate(${(back ? brg(back, here) : nxt ? brg(here, [nxt[1], nxt[2]]) : 0).toFixed(0)})`);
+  const rng = [`under ${U.wave(TH[0])}`, `${U.wave(TH[0])}+`, `${U.wave(TH[1])}+`, `${U.wave(TH[2])}+`, `${U.wave(TH[3])}+`];
+  $("legend").innerHTML = LV.map((l, i) => `<span><i style="background:${l.hex}"></i><b>${l.k}</b> ${rng[i]}</span>`).join("");
+  const ship = tab === "ship";
+  $("ctl-wave").hidden = ship; $("ctl-ship").hidden = !ship;
+  $("field").style.display = ship ? "none" : "";
+  $("map").style.background = ship ? (theme === "dark" ? "#22384D" : "#CFE0EC") : "";
+  let d = ""; if (ship) DATA.prev_track.forEach((p, i, a) => { const jump = i && (Math.abs(p[0] - a[i-1][0]) > .8 || Math.abs(p[1] - a[i-1][1]) > 1.6); d += `${!i || jump ? "M" : "L"}${px(p[1]).toFixed(1)} ${py(p[0]).toFixed(1)}`; });
+  $("prev").setAttribute("d", d);
+  let marks = "";
+  if (ship) { const timed = T.filter(p => p[2]); if (timed.length) for (let dd = 10; dd <= 19; dd++) { const t0 = dayStart(dd) + 43200; if (t0 < timed[0][2] || t0 > timed[timed.length-1][2]) continue; const p = posAt(t0); marks += `<circle cx="${px(p[1])}" cy="${py(p[0])}" r="6" fill="#fff" stroke="#122949" stroke-width="3"/><text class="daymark" x="${px(p[1]) - 14}" y="${py(p[0]) + 6}" text-anchor="end">${tDay(t0)}, noon</text>`; } }
+  $("daymarks").innerHTML = marks;
+  if (ship) {
+    const S = DATA.ship, hd = back ? brg(back, here) : null, ll = (v, a, b) => `${Math.abs(v).toFixed(2)}°${v < 0 ? a : b}`;
+    $("shipinfo").innerHTML = [
+      ["Position", `${ll(S.lat, "S", "N")}, ${ll(S.lon, "W", "E")}`],
+      ["Speed", `${S.speed_used_kn} kn (${U.wind(S.speed_used_kn)})`],
+      ["Heading", hd == null ? "n/a" : `${compass(hd)}, ${Math.round(hd)}°`],
+      ["Sailed", `${S.sailed_nm} nm (${U.dist(S.sailed_nm)})`],
+      ["Last report", ago(nowS() - fixT())],
+    ].map(x => `<div><span>${x[0]}</span><b>${esc(x[1])}</b></div>`).join("") + `<a href="https://www.cruisemapper.com/?imo=6901907" rel="noopener">Open CruiseMapper</a>`;
+    $("ghost").setAttribute("hidden", ""); $("tip").textContent = "";
+  }
 }
 function renderSel() {
   const live = selT == null, t = live ? curT() : selT, G = DATA.grid.times;
   renderReadout(t, live); moveCursor(t);
   if (tab !== "waves") return;
-  drawField(t); drawTip();
+  $("field").style.display = ""; drawField(t); drawTip();
   $("tslider").value = clamp((t - G[0]) / (G[G.length-1] - G[0]) * 100, 0, 100);
   $("tlabel").textContent = live ? "Now" : tBoth(t);
   const g = $("ghost");
-  if (live) g.setAttribute("hidden", ""); else { const p = posAt(t); g.removeAttribute("hidden"); g.setAttribute("transform", `translate(${px(p[1])} ${py(p[0])})`); $("ghostlbl").textContent = "Ship, " + tBoth(t); }
+  if (live) g.setAttribute("hidden", ""); else { const p = posAt(t); g.removeAttribute("hidden"); g.setAttribute("transform", `translate(${px(p[1])} ${py(p[0])})`); $("ghostlbl").textContent = "Ship, " + tBoth(t); const q = posAt(t + 5400), q0 = posAt(t - 5400), mv = Math.abs(q[0] - q0[0]) + Math.abs(q[1] - q0[1]) > .02; $("ghosticon").setAttribute("transform", `rotate(${mv ? brg(q0, q).toFixed(0) : 0})`); }
 }
 
 /* ---------- chart ---------- */
@@ -812,7 +865,7 @@ function renderChart() {
   const wl = k => "M" + A.filter(r => r[k] != null).map(r => `${x(r.t).toFixed(1)} ${yv(r[k]).toFixed(1)}`).join("L");
   s += `<path d="${wl("gust")}" fill="none" stroke="${P.teal}" stroke-width="1.3" stroke-dasharray="3 3"/><path d="${wl("wind")}" fill="none" stroke="${P.teal}" stroke-width="2.2" stroke-linejoin="round"/>`;
   s += `<text class="axb" x="${ml - 8}" y="${wy0 + hV / 2 + 4}" text-anchor="end" fill="${P.teal}">Wind</text><text class="ax" x="${W - mr - 4}" y="${yv(25) - 4}" text-anchor="end">${U.wind(25)}</text><path d="M${ml} ${yv(25)}H${W - mr}" stroke="${P.teal}" stroke-opacity=".3" stroke-dasharray="2 4"/>`;
-  s += `<text class="ax" x="${ml}" y="${wy0 - 8}">Wind: solid line is the steady wind, dotted is gusts</text>`;
+  s += `<text class="ax" x="${ml}" y="${wy0 - 8}">Wind (dotted line: gusts)</text>`;
   // now + cursor
   const tn = curT();
   s += `<path d="M${x(tn)} ${top - 4}V${wy0 + hV}" stroke="#F97A1F" stroke-width="2"/><text x="${x(tn) + (x(tn) > W - 80 ? -6 : 6)}" y="${top + 12}" text-anchor="${x(tn) > W - 80 ? "end" : "start"}" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600" fill="${P.orangeInk}">Now</text>`;
