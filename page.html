@@ -615,6 +615,19 @@ html[data-theme=dark]{
 .mapbtns .mbtn,.mapbtns .mbtn:hover{background:var(--glass-strong);box-shadow:var(--lens-shadow)}
 .tabs button{flex:1 1 0;min-width:0;justify-content:center}
 .tabs .gap{display:none}
+/* selected-tab pill: no nested blur and no inner glow band, which drew a box inside the bar */
+.tabpill{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--lens);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset 0 1px 0 rgba(255,255,255,.95),0 6px 14px -6px rgba(30,55,110,.38),0 1px 2px rgba(30,55,110,.14)}
+html[data-theme=dark] .tabpill{background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.3),0 6px 14px -6px rgba(0,0,0,.6)}
+.tabs{isolation:isolate}
+.tabs button{z-index:1}
+/* Stability: the page behind these panels is a still, soft gradient, so blurring it changes nothing visible but
+   makes browsers repaint the blur every frame (flicker, and a light band along panel edges). Keep the blur only
+   where content really moves underneath: the floating header and the controls on the map. */
+:root{--glass:rgba(255,255,255,.62)}
+html[data-theme=dark]{--glass:rgba(32,43,68,.56)}
+.facts,.chartbox,.scene,#wavebox,.tabs,.meds,.next24,.onboard,.daytiles,.tile,.warn{-webkit-backdrop-filter:none;backdrop-filter:none}
+.chips,.shipinfo,.readout,.facts div,.meds,.next24{animation:none}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
