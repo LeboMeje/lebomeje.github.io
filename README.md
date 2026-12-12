@@ -26,6 +26,8 @@ A live page for the Kellogg Antarctica Trek (10 to 19 December 2026): where the 
 
 The open page also re-reads `data.json` every 5 minutes, so it stays current without a reload.
 
+The same code is also pushed to [`tracker-data`](https://github.com/kelloggantarcticatrek/tracker-data), which runs the same schedule and publishes a second copy of `data.json`. The page reads both copies and uses the newer one, so the site keeps updating if one repo's schedule stalls.
+
 ## Files
 
 | File | Purpose |

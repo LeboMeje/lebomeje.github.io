@@ -1310,12 +1310,11 @@ function renderAll() {
   renderFresh(); renderIntro(); setScene(); renderChart(); renderTabs(); renderDays(); renderSources(); renderSel();
 }
 async function refresh() {
-  try {
-    const r = await fetch((window.MVU_DATA_URL || "data.json") + "?t=" + Math.floor(Date.now() / 60000), {cache: "no-store"});
-    if (!r.ok) return;
-    const d = await r.json();
-    if (d && d.generated && d.generated !== DATA.generated && d.along && d.along.length) { DATA = d; renderAll(); }
-  } catch (e) { /* offline or embedded copy: keep what we have */ }
+  // Two copies of the data are published (this site and the tracker-data repo); use whichever is newer.
+  const urls = [window.MVU_DATA_URL || "data.json", "/tracker-data/data.json"], stamp = "?t=" + Math.floor(Date.now() / 60000);
+  const got = await Promise.all(urls.map(u => fetch(u + stamp, {cache: "no-store"}).then(r => r.ok ? r.json() : null).catch(() => null)));
+  const best = got.filter(d => d && d.generated && d.along && d.along.length).sort((a, b) => Date.parse(b.generated) - Date.parse(a.generated))[0];
+  if (best && Date.parse(best.generated) > Date.parse(DATA.generated)) { DATA = best; renderAll(); }
 }
 if (!DATA || !COAST) { document.querySelector("main").innerHTML = '<p style="padding:40px 0">The voyage data has not been generated yet. Run update.py.</p>'; return; }
 $("unitbtn").onclick = () => setUnits(units === "us" ? "si" : "us");
