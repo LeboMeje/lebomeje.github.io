@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>MV Ushuaia live: Kellogg Antarctica Trek</title>
+<link rel="icon" href="logo.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Where the MV Ushuaia is right now, what the sea feels like on board, and the forecast for the rest of the voyage, in plain language.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -394,6 +395,42 @@ summary{font:600 16px var(--body)}
 }
 #live{height:auto;min-height:0;aspect-ratio:1260/840}
 @media (max-width:640px){#live{height:auto;min-height:0;aspect-ratio:590/840}}
+.daytiles{grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;padding:8px;border-radius:28px;margin-top:22px;
+  background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);box-shadow:var(--edge)}
+.tile,.tile.today{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;text-align:left;
+  background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;border-radius:20px;padding:12px 12px 13px;min-width:0;color:var(--ink);font-family:var(--body)}
+.tile:hover{background:var(--track);filter:none}
+.tile.today{background:var(--pill);box-shadow:var(--pill-shadow)}
+.tile.past{opacity:.5}
+.tile u{text-decoration:none}
+.tile span,.tile b,.tile em{display:block;margin:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .dow{font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.2}
+.tile.today .dow{color:var(--orange-ink)}
+.tile b{font:700 26px/1.1 var(--head);letter-spacing:-.03em}
+.tile .pl{font-size:14px;color:var(--ink2);line-height:1.3;margin-top:2px}
+.tile i{display:block;width:100%;height:5px;border-radius:3px;margin:10px 0 8px}
+.tile em{font:600 15px/1.25 var(--body);font-style:normal}
+.tile .sb{font-size:13.5px;color:var(--muted);line-height:1.3}
+@media (max-width:980px){.daytiles{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:6px}}
+@media (max-width:640px){
+  .daytiles{grid-template-columns:repeat(5,minmax(0,1fr));padding:6px;border-radius:24px}
+  .tile,.tile.today{padding:9px 7px 10px;border-radius:17px}
+  .tile b{font-size:21px}.tile .pl{display:none}.tile u{display:none}
+  .tile i{margin:7px 0 6px;height:4px}
+  .tile em{font-size:12.5px;letter-spacing:-.01em}.tile .sb{font-size:12px}.tile .dow{font-size:12.5px}
+}
+.home{display:inline-flex;align-items:center;gap:10px;flex:none;color:var(--ink);text-decoration:none;font:600 15.5px/1 var(--body);white-space:nowrap;padding-right:14px;border-right:1px solid var(--track)}
+.home img{display:block;width:30px;height:30px;border-radius:9px;box-shadow:0 1px 3px rgba(20,20,60,.3)}
+.home:hover span{text-decoration:underline;text-underline-offset:3px}
+.bar .wrap{padding-left:12px}
+@media (max-width:980px){
+  .bar .wrap{grid-template-columns:auto 1fr auto;padding:10px 10px 11px 12px}
+  .live{grid-column:1/-1;grid-row:2;padding-left:4px}
+}
+@media (max-width:520px){
+  .bar .wrap{grid-template-columns:auto 1fr auto}
+  .home span{display:none}.home{padding-right:10px}
+}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
@@ -407,7 +444,8 @@ document.documentElement.setAttribute("data-theme",t)})();
 </head>
 <body>
 <header class="bar"><div class="wrap">
-  <div class="name">MV Ushuaia<span>Kellogg Antarctica Trek</span></div>
+  <a class="home" href="https://kelloggantarcticatrek.world/" aria-label="Kellogg Antarctica Trek home page"><img src="logo.png" alt="" width="30" height="30"><span>Kellogg Antarctica Trek</span></a>
+  <div class="name">MV Ushuaia</div>
   <div class="live"><i class="dot" id="dot"></i><span id="fresh">Loading</span></div>
   <div class="hbtns">
     <button class="hbtn" id="unitbtn" aria-label="Switch units"></button>
@@ -925,15 +963,15 @@ function renderDays() {
   const today = dayNum(nowS());
   $("daylist").innerHTML = DATA.days.map(D => {
     const rows = DATA.along.filter(r => dayNum(r.t) === D.d), past = D.d < today, open = rows.filter(r => !sheltered(r)), isAnt = D.place.includes("Shetland") || D.place.includes("Peninsula");
-    let tag = ["", past ? "Done" : "Forecast later"], sub = "";
+    let tag = ["", past ? "Done" : "Later"], sub = past ? "" : "no forecast yet";
     if (rows.length) {
-      if (open.length >= 2) { const pk = open.reduce((a, r) => r.wave > a.wave ? r : a), lv = Math.max(...open.map(level)); tag = [LV[lv].c, LV[lv].k]; sub = `up to ${U.wave(pk.wave)}`; }
-      else if (isAnt) { const g = Math.max(...rows.filter(r => { const h = shipDate(r.t).getUTCHours(); return h >= 7 && h <= 20; }).map(r => r.gust ?? 0), 0);
-        tag = g < 22 ? [LV[0].c, "Landings likely"] : g < 32 ? [LV[2].c, "Landings possible"] : [LV[3].c, "Too windy to land"]; sub = `${U.temp(Math.min(...rows.map(r => r.feels)))} wind chill`; }
-      else { tag = [LV[0].c, "Calm"]; sub = "sheltered"; }
+      if (open.length >= 2) { const pk = open.reduce((a, r) => r.wave > a.wave ? r : a), lv = Math.max(...open.map(level)); tag = [LV[lv].hex, LV[lv].k]; sub = `to ${U.wave(pk.wave)}`; }
+      else { const g = Math.max(...rows.filter(r => { const h = shipDate(r.t).getUTCHours(); return h >= 7 && h <= 20; }).map(r => r.gust ?? 0), 0);
+        tag = !isAnt || g < 22 ? [LV[0].hex, "Calm"] : g < 32 ? [LV[2].hex, "Breezy"] : [LV[3].hex, "Windy"];
+        sub = isAnt ? `<u>feels </u>${U.temp(Math.min(...rows.map(r => r.feels)))}` : "in port"; }
     }
-    const dt = shipDate(dayStart(D.d) + 43200);
-    return `<button class="tile${D.d === today ? " today" : ""}${past ? " past" : ""}" data-d="${D.d}"><b>${DOW[dt.getUTCDay()]} ${D.d}</b><span>${esc(D.place)}</span><em>${tag[0] ? `<i style="background:${tag[0]}"></i>` : ""}${tag[1]}</em><span>${sub}</span></button>`;
+    const dt = shipDate(dayStart(D.d) + 43200), short = D.place.includes("Drake") ? "Drake" : D.place.includes("Shetland") ? "Shetlands" : D.place.includes("Peninsula") ? "Peninsula" : D.place;
+    return `<button class="tile${D.d === today ? " today" : ""}${past ? " past" : ""}" data-d="${D.d}" aria-label="${esc(DOWL[dt.getUTCDay()] + " " + D.d + ", " + D.place + ", " + tag[1])}"><span class="dow">${DOW[dt.getUTCDay()]}</span><b>${D.d}</b><span class="pl">${esc(short)}</span><i style="background:${tag[0] || "var(--track)"}"></i><em>${tag[1]}</em><span class="sb">${sub}</span></button>`;
   }).join("");
   $("daylist").querySelectorAll("button").forEach(b => b.onclick = () => { const A = DATA.along; selT = clamp(dayStart(+b.dataset.d) + 43200, A[0].t, A[A.length-1].t); renderSel(); $("chart").scrollIntoView({behavior: still.matches ? "auto" : "smooth", block: "center"}); });
 }

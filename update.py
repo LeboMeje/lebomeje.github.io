@@ -428,6 +428,8 @@ def main():
     coast = (ROOT / "coast.json").read_text(encoding="utf-8")
     html = tpl.replace("/*__COAST__*/null", coast).replace("/*__DATA__*/null", payload.replace("</", "<\\/"))
     (SITE / "index.html").write_text(html, encoding="utf-8")
+    for f in (ROOT / "assets").glob("*"):
+        (SITE / f.name).write_bytes(f.read_bytes())
     print(f"ok {now.isoformat()}  pos {ship['lat']:.3f},{ship['lon']:.3f}  {speed:.1f} kn  "
           f"phase {phase_now}  eta {eta.isoformat() if eta else '-'}  steps {len(along)}  "
           f"{len(payload) // 1024} KB" + ("  (ship data stale)" if ship_error else ""))
