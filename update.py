@@ -388,9 +388,10 @@ def main():
     # map layers: keep only the steps the page can show
     keep = [i for i, t in enumerate(times) if fix_time - timedelta(hours=27) <= t <= end + timedelta(hours=3)]
 
-    def layer(var):
-        return [[None if (x := fc["vars"][var][n][i]) is None else round(x, 1)
-                 for n in range(len(G_LATS) * len(G_LONS))] for i in keep]
+    def layer(var, nd=1):
+        def r(x):
+            return None if x is None else (int(round(x)) if nd == 0 else round(x, nd))
+        return [[r(fc["vars"][var][n][i]) for n in range(len(G_LATS) * len(G_LONS))] for i in keep]
 
     # observation log: one line per run where something changed
     log = load(STATE / "log.json", [])
@@ -418,7 +419,9 @@ def main():
         "days": [{"d": d, "place": pl, "note": nt} for d, pl, nt in DAYS],
         "along": along,
         "grid": {"lons": G_LONS, "lats": G_LATS, "times": [int(times[i].timestamp()) for i in keep],
-                 "wave": layer("wave_height")},
+                 "wave": layer("wave_height"), "wind": layer("wind_speed_10m", 0),
+                 "gust": layer("wind_gusts_10m", 0), "temp": layer("temperature_2m", 0),
+                 "precip": layer("precipitation")},
         "log": [l for l in log][-400:],
     }
     payload = json.dumps(data, separators=(",", ":"))
