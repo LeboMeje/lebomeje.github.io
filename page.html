@@ -628,6 +628,12 @@ html[data-theme=dark] .tabpill{background:rgba(255,255,255,.14);box-shadow:inset
 html[data-theme=dark]{--glass:rgba(32,43,68,.56)}
 .facts,.chartbox,.scene,#wavebox,.tabs,.meds,.next24,.onboard,.daytiles,.tile,.warn{-webkit-backdrop-filter:none;backdrop-filter:none}
 .chips,.shipinfo,.readout,.facts div,.meds,.next24{animation:none}
+/* Smooth corners: the masked gradient rim rendered jagged on curves, so the rim is now plain inset shadows,
+   which browsers anti-alias properly. */
+.facts::after,.chartbox::after,.scene::after,#wavebox::after,.tabs::after,.bar .wrap::after,.meds::after,.next24::after,.onboard::after,.daytiles::after{content:none}
+:root{--edge:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.6),0 24px 48px -28px rgba(20,45,95,.42),0 2px 8px -3px rgba(20,45,95,.14)}
+html[data-theme=dark]{--edge:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.09),0 26px 52px -28px rgba(0,0,0,.85),0 2px 8px -3px rgba(0,0,0,.5)}
+.facts,.chartbox,.scene,#wavebox,.tabs,.bar .wrap,.meds,.next24,.onboard,.daytiles{border:0;outline:0;box-shadow:var(--edge)}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
