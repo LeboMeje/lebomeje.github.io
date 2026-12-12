@@ -520,6 +520,99 @@ summary{font:600 16px var(--body)}
   .meds{padding:12px 13px}.meds p{font-size:16px}
 }
 @media (prefers-reduced-motion:no-preference){.meds,.next24{animation:pop .3s var(--ease)}}
+/* ===== spacing system: 8 / 12 / 16 / 20 / 24 ===== */
+.wrap{padding:0 24px}
+.top{padding-top:24px;gap:24px 40px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.intro .day{margin-bottom:10px}
+.intro .sub{margin-top:12px}
+.meds{margin-top:20px;padding:16px 20px;gap:14px;border-radius:24px}
+.rightcol{gap:16px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:26px}
+.facts div{padding:16px 20px 17px;min-width:0;border-right:1px solid var(--track)}
+.facts div:last-child{border-right:0}
+.facts span{display:block;font-size:14px;font-weight:600;color:var(--muted);line-height:1.2;margin:0}
+.facts b{display:flex;align-items:center;font:700 clamp(20px,1.7vw,25px)/1.15 var(--head);letter-spacing:-.03em;margin:7px 0 4px;white-space:nowrap}
+.facts b i{flex:none;width:11px;height:11px;border-radius:50%;margin-right:8px}
+.facts em{display:block;font-style:normal;font-size:14.5px;color:var(--ink2);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.next24{padding:16px 20px 18px}
+.next24 h3{margin-bottom:12px}
+.n24{gap:8px}
+.mapwrap{margin-top:24px}
+.tabs{margin-bottom:12px}
+.noterow{margin-top:12px;padding:0 8px}
+.two{margin-top:24px;gap:24px}
+.side{gap:24px}
+.chartbox{padding:20px 22px 20px}
+.chartbox h2{margin:0 0 12px}
+.readout{display:grid;grid-template-columns:minmax(150px,1.3fr) repeat(4,minmax(0,1fr)) auto;gap:12px 20px;align-items:start;margin-top:12px;padding-top:16px}
+.readout div{min-width:0}
+.readout div span{font-size:14px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.readout div b{display:block;font:700 18px/1.2 var(--head);letter-spacing:-.02em;white-space:nowrap}
+.readout em{display:block;font-style:normal;font-size:14.5px;color:var(--ink2);line-height:1.3;margin-top:2px;white-space:nowrap}
+.readout .t{font:700 20px/1.15 var(--head)}
+.readout .t span{font-size:14.5px;font-weight:500;margin:4px 0 0}
+.readout .btn{align-self:center}
+.scene .cap{padding:16px 20px 18px}
+.onboard{padding:20px 22px 22px}
+.daytiles{margin-top:24px;padding:10px;gap:4px}
+.tile,.tile.today{padding:14px 14px 15px}
+details{margin-top:32px;padding:20px 8px 48px}
+@media (max-width:980px){
+  .top{grid-template-columns:1fr;gap:20px}
+  .readout{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .readout .t{grid-column:1/-1}
+  .readout .btn{grid-column:1/-1;justify-self:start}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .top{padding-top:20px;gap:16px}
+  .meds{margin-top:16px;padding:14px 16px}
+  .facts{grid-template-columns:1fr 1fr;border-radius:24px}
+  .facts div{padding:14px 16px 15px}
+  .facts div:nth-child(2){border-right:0}
+  .facts div:nth-child(-n+2){border-bottom:1px solid var(--track)}
+  .facts b{font-size:23px}
+  .next24{padding:14px 14px 15px}.n24{gap:4px}
+  .mapwrap,.two,.daytiles{margin-top:16px}
+  .two,.side{gap:16px}
+  .chartbox{padding:16px 16px 16px}
+  .readout{grid-template-columns:1fr 1fr;gap:14px 16px}
+  .onboard{padding:16px 18px 18px}
+  .daytiles{padding:6px;gap:2px}
+  .tile,.tile.today{padding:10px 7px 11px}
+}
+/* ===== liquid glass: translucent panels, light-catching rims, lens-like controls ===== */
+:root{
+  --glass:rgba(255,255,255,.52); --glass-strong:rgba(255,255,255,.8);
+  --edge:0 0 0 1px rgba(20,40,80,.05),0 24px 48px -28px rgba(20,45,95,.42),0 2px 6px -2px rgba(20,45,95,.1);
+  --lens:linear-gradient(180deg,rgba(255,255,255,.98),rgba(255,255,255,.66));
+  --lens-shadow:inset 0 0 0 1px rgba(255,255,255,.9),inset 0 1.5px 1px #fff,inset 0 -9px 12px -9px rgba(105,140,215,.32),0 8px 18px -8px rgba(30,55,110,.4),0 1px 2px rgba(30,55,110,.16);
+  --rim:linear-gradient(135deg,rgba(255,255,255,1),rgba(255,255,255,.25) 28%,rgba(255,255,255,.12) 62%,rgba(255,255,255,.8));
+  --amb:radial-gradient(60% 50% at 6% -6%,#CFE3FB 0,transparent 62%),radial-gradient(48% 42% at 98% 2%,#EEDDF7 0,transparent 60%),radial-gradient(60% 46% at 58% 106%,#D2F1E9 0,transparent 62%),radial-gradient(40% 36% at 30% 55%,#F3F0FF 0,transparent 70%);
+}
+html[data-theme=dark]{
+  --glass:rgba(38,50,78,.42); --glass-strong:rgba(26,36,58,.82);
+  --edge:0 0 0 1px rgba(0,0,0,.45),0 26px 52px -28px rgba(0,0,0,.85);
+  --lens:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.09));
+  --lens-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1.5px 1px rgba(255,255,255,.42),inset 0 -9px 12px -9px rgba(120,165,255,.28),0 8px 18px -8px rgba(0,0,0,.7);
+  --rim:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.07) 28%,rgba(255,255,255,.03) 62%,rgba(255,255,255,.32));
+}
+.facts,.chartbox,.scene,#wavebox,.tabs,.bar .wrap,.meds,.next24,.onboard,.daytiles{position:relative;-webkit-backdrop-filter:blur(30px) saturate(1.9);backdrop-filter:blur(30px) saturate(1.9)}
+.facts::after,.chartbox::after,.scene::after,#wavebox::after,.tabs::after,.bar .wrap::after,.meds::after,.next24::after,.onboard::after,.daytiles::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;background:var(--rim);pointer-events:none;z-index:3;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.tabs{overflow:visible;border-radius:999px;padding:6px}
+.tabpill{top:6px;bottom:6px;background:var(--lens);box-shadow:var(--lens-shadow);-webkit-backdrop-filter:blur(8px) saturate(1.8);backdrop-filter:blur(8px) saturate(1.8)}
+.hbtn,.btn,#play,.mbtn,.tile.today{background:var(--lens);box-shadow:var(--lens-shadow)}
+.hbtn:hover,.btn:hover,.mbtn:hover{background:var(--lens);box-shadow:var(--lens-shadow);filter:brightness(1.05)}
+.mbtn{-webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8)}
+.mapctl{background:var(--glass-strong)}
+@media (max-width:640px){
+  .tabs{border-radius:32px;padding:6px}
+  .tabpill{border-radius:26px}
+  .tabs button{border-radius:26px;padding:8px 4px 7px}
+}
+.mapbtns .mbtn,.mapbtns .mbtn:hover{background:var(--glass-strong);box-shadow:var(--lens-shadow)}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
@@ -754,12 +847,12 @@ function renderIntro() {
   $("next24").innerHTML = cells.map((c, i) => `<div><span>${i === 0 ? "Now" : hourTxt(shipDate(Math.round(c.t / 3600) * 3600))}</span><i style="background:${LV[c.l].hex}"></i><b>${c.sh ? "calm" : U.wave(c.r.wave)}</b><em>${c.sh ? "sheltered" : LV[c.l].k}</em></div>`).join("");
   $("headline").textContent = h; $("sub").textContent = sub;
   const f = [];
-  f.push([`<i style="background:${LV[lv].c}"></i>${sh ? "Sheltered" : U.wave(r.wave)}`, sh ? "calm water among the islands" : `waves, ${LV[lv].k.toLowerCase()}`]);
-  f.push([U.wind(r.wind), `wind, gusts ${U.wind(r.gust)}`]);
-  f.push([U.temp(r.temp), `feels like ${U.temp(r.feels)}`]);
-  if (S.eta_landfall && S.to_landfall_nm != null) f.push([`${DOW[shipDate(eta).getUTCDay()]} ${tHour(eta)}`, `Antarctica, ${U.dist(S.to_landfall_nm)} to go`]);
-  else f.push([`${S.speed_used_kn} kn`, `speed, ${U.wind(S.speed_used_kn)}`]);
-  $("facts").innerHTML = f.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("");
+  f.push(["Waves", `<i style="background:${LV[lv].c}"></i>${sh ? "Calm" : U.wave(r.wave)}`, sh ? "sheltered water" : LV[lv].k]);
+  f.push(["Wind", U.wind(r.wind), `gusts ${U.wind(r.gust)}`]);
+  f.push(["Air", U.temp(r.temp), `feels ${U.temp(r.feels)}`]);
+  if (S.eta_landfall && S.to_landfall_nm != null) f.push(["Antarctica", `${DOW[shipDate(eta).getUTCDay()]} ${hr(eta)}`, `${units === "us" ? Math.round(S.to_landfall_nm * 1.151) + " mi" : Math.round(S.to_landfall_nm * 1.852) + " km"} to go`]);
+  else f.push(["Speed", `${S.speed_used_kn} kn`, U.wind(S.speed_used_kn)]);
+  $("facts").innerHTML = f.map(x => `<div><span>${x[0]}</span><b>${x[1]}</b><em>${x[2]}</em></div>`).join("");
   const tips = sh ? ["Decks are steady. Dress for wind chill.", "Landings depend on the wind more than the waves."]
     : lv >= 3 ? ["Stay seated or lying down when you can.", "Keep one hand for the ship at all times.", "Mid-ship and lower decks move the least."]
     : lv === 2 ? ["Keep one hand free for a rail.", "Fresh air and a view of the horizon help with queasiness.", "Mid-ship and lower decks move the least."]
@@ -1154,10 +1247,10 @@ function renderReadout(t, live) {
   const r = at(t), sh = sheltered(r), lv = level(r);
   const where = r.phase === "drake_s" || r.phase === "drake_n" ? "Drake Passage" : r.phase === "antarctica" ? (r.place && r.place !== "Ship now" ? r.place : "Antarctica") : "Beagle Channel";
   $("readout").innerHTML = `<div class="t">${live ? "Now" : tBoth(t)}<span>${esc(where)}${r.past && !live ? ", already sailed" : ""}</span></div>
-    <div><span>Ride</span><b><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${LV[lv].c};margin-right:6px"></i>${sh ? (lv ? "Windy, sheltered" : "Sheltered") : LV[lv].k}</b></div>
-    <div><span>${sh ? "Open-sea waves nearby" : "Waves"}</span><b>${U.wave(r.wave)}</b>${r.period ? ` every ${Math.round(r.period)} s` : ""}</div>
-    <div><span>Wind, gusts</span><b>${U.wind(r.wind)}</b>, ${U.wind(r.gust)}</div>
-    <div><span>Air, feels like</span><b>${U.temp(r.temp)}</b>, ${U.temp(r.feels)}</div>
+    <div><span>Ride</span><b><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${LV[lv].c};margin-right:6px"></i>${sh ? "Sheltered" : LV[lv].k}</b><em>${sh && lv ? "windy" : ""}</em></div>
+    <div><span>${sh ? "Open-sea waves nearby" : "Waves"}</span><b>${U.wave(r.wave)}</b><em>${r.period ? `every ${Math.round(r.period)} s` : ""}</em></div>
+    <div><span>Wind</span><b>${U.wind(r.wind)}</b><em>gusts ${U.wind(r.gust)}</em></div>
+    <div><span>Air</span><b>${U.temp(r.temp)}</b><em>feels ${U.temp(r.feels)}</em></div>
     <button class="btn" id="tonow" ${live ? "hidden" : ""}>Back to now</button>`;
   const b = $("tonow"); if (b) b.onclick = () => { selT = null; renderSel(); };
 }
