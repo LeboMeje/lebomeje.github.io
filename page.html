@@ -371,8 +371,29 @@ summary{font:600 16px var(--body)}
 .seg button{white-space:nowrap}
 @media (max-width:640px){
   #scene g[font-size]{display:none}
-  .tabs{justify-content:space-between}.tabs button{padding:9px 9px;font-size:14.5px}
+  .tabs{justify-content:space-between}.tabs button{padding:9px 7px;font-size:14.5px}
 }
+.hbtns{display:flex;gap:8px;flex:none}
+.hbtn{border:0;background:var(--track);color:var(--ink);font:600 14.5px/1 var(--body);height:36px;padding:0 14px;border-radius:999px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+.hbtn:hover{background:var(--pill);box-shadow:var(--pill-shadow)}
+.hbtn.icon{width:36px;padding:0}
+.hbtn svg{width:18px;height:18px}
+.bar .wrap{flex-wrap:nowrap}
+.bar .name{white-space:nowrap}
+.live{min-width:0;white-space:nowrap}
+.live span{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:980px){
+  .bar .wrap{grid-template-columns:1fr auto;gap:6px 10px;padding:10px 10px 11px 18px}
+  .live{grid-column:1/-1;grid-row:2}
+}
+@media (max-width:520px){
+  .bar .wrap{grid-template-columns:1fr auto}
+  .bar .name{grid-column:auto}
+  .bar .name span{display:none}
+  .live{grid-row:2;font-size:14.5px}
+}
+#live{height:auto;min-height:0;aspect-ratio:1260/840}
+@media (max-width:640px){#live{height:auto;min-height:0;aspect-ratio:590/840}}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
@@ -388,11 +409,9 @@ document.documentElement.setAttribute("data-theme",t)})();
 <header class="bar"><div class="wrap">
   <div class="name">MV Ushuaia<span>Kellogg Antarctica Trek</span></div>
   <div class="live"><i class="dot" id="dot"></i><span id="fresh">Loading</span></div>
-  <div class="seg" role="group" aria-label="Theme">
-    <button id="t-light" aria-pressed="true">Light</button><button id="t-dark" aria-pressed="false">Dark</button>
-  </div>
-  <div class="seg" role="group" aria-label="Units">
-    <button id="u-us" aria-pressed="true">ft, °F</button><button id="u-si" aria-pressed="false">m, °C</button>
+  <div class="hbtns">
+    <button class="hbtn" id="unitbtn" aria-label="Switch units"></button>
+    <button class="hbtn icon" id="themebtn" aria-label="Switch between light and dark"></button>
   </div>
 </div></header>
 
@@ -470,7 +489,10 @@ let theme = document.documentElement.getAttribute("data-theme") === "dark" ? "da
 function setTheme(t, save) {
   theme = t; P = PAL[t]; document.documentElement.setAttribute("data-theme", t);
   if (save) try { localStorage.setItem("mvu-theme", t); } catch (e) {}
-  $("t-light").setAttribute("aria-pressed", t === "light"); $("t-dark").setAttribute("aria-pressed", t === "dark");
+  $("themebtn").innerHTML = t === "dark"
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a.7.7 0 0 0-.9-.8A9.6 9.6 0 1 0 21.300 15.100a.7.7 0 0 0-.8-.9z"/></svg>';
+  $("themebtn").title = t === "dark" ? "Switch to light" : "Switch to dark";
   buildScene(); buildMap(); renderAll();
 }
 
@@ -593,7 +615,7 @@ function renderIntro() {
 function renderFresh() {
   const a = nowS() - fixT(), old = a > 3 * 3600 || DATA.ship.stale;
   $("dot").className = "dot" + (old ? " old" : "");
-  $("fresh").textContent = `Ship position ${ago(a)}, ${tHour(nowS())} ship time`;
+  $("fresh").textContent = `Updated ${ago(a)}, ${tHour(nowS())} ship time`;
   const w = $("warn");
   if (a > 6 * 3600) { w.hidden = false; w.textContent = `The ship's position hasn't updated since ${tBoth(fixT())} ship time. Ships often drop off public tracking far from land, so the forecast below carries on from the planned route.`; }
   else w.hidden = true;
@@ -927,7 +949,7 @@ function renderSources() {
 }
 
 /* ---------- wiring ---------- */
-function setUnits(u) { units = u; try { localStorage.setItem("mvu-units", u); } catch (e) {} $("u-us").setAttribute("aria-pressed", u === "us"); $("u-si").setAttribute("aria-pressed", u === "si"); renderAll(); }
+function setUnits(u) { units = u; try { localStorage.setItem("mvu-units", u); } catch (e) {} $("unitbtn").textContent = u === "us" ? "ft, °F" : "m, °C"; $("unitbtn").title = u === "us" ? "Switch to metres and °C" : "Switch to feet and °F"; renderAll(); }
 function renderAll() {
   renderFresh(); renderIntro(); setScene(); renderChart(); renderTabs(); renderDays(); renderSources(); renderSel();
 }
@@ -940,8 +962,8 @@ async function refresh() {
   } catch (e) { /* offline or embedded copy: keep what we have */ }
 }
 if (!DATA || !COAST) { document.querySelector("main").innerHTML = '<p style="padding:40px 0">The voyage data has not been generated yet. Run update.py.</p>'; return; }
-$("u-us").onclick = () => setUnits("us"); $("u-si").onclick = () => setUnits("si");
-$("t-light").onclick = () => setTheme("light", true); $("t-dark").onclick = () => setTheme("dark", true);
+$("unitbtn").onclick = () => setUnits(units === "us" ? "si" : "us");
+$("themebtn").onclick = () => setTheme(theme === "dark" ? "light" : "dark", true);
 setTheme(theme, false); setUnits(units);
 requestAnimationFrame(loop);
 still.addEventListener("change", () => requestAnimationFrame(loop));
