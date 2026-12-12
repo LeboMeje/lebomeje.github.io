@@ -657,6 +657,10 @@ html[data-theme=dark]{--edge:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px 
 }
 /* no fade-in on load: content must be readable at once, even if the browser pauses animations */
 .top,.mapwrap,.two,.daytiles{animation:none}
+/* the header stays pinned to the top at every width */
+.bar,html[data-theme=dark] .bar{position:sticky;top:8px;z-index:30}
+@media (max-width:640px){.bar,html[data-theme=dark] .bar{position:sticky;top:6px}}
+.bar .wrap{background:var(--glass-strong)}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
