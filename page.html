@@ -494,6 +494,32 @@ summary{font:600 16px var(--body)}
   .chips,.shipinfo,.readout,.facts div{animation:pop .28s var(--ease)}
   #cursor{transition:transform .12s linear}
 }
+/* top: conditions first */
+.top{align-items:start}
+.rightcol{display:flex;flex-direction:column;gap:14px;min-width:0}
+.intro .sub{font-size:19px;line-height:1.45;color:var(--ink2);max-width:34em}
+.meds{display:flex;gap:12px;align-items:flex-start;margin-top:16px;padding:13px 16px 14px;border-radius:20px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);box-shadow:var(--edge);max-width:36em}
+.meds svg{width:22px;height:22px;flex:none;margin-top:2px;color:var(--orange-ink)}
+.meds p{font-size:16.5px;line-height:1.45;color:var(--ink2)}
+.meds b{color:var(--ink)}
+.next24{border-radius:26px;padding:14px 16px 15px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);box-shadow:var(--edge)}
+.next24 h3{font-size:15px;font-weight:600;color:var(--muted);letter-spacing:0;margin-bottom:10px}
+.n24{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.n24 div{min-width:0}
+.n24 span,.n24 b,.n24 em{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n24 span{font-size:13.5px;color:var(--muted)}
+.n24 i{display:block;height:6px;border-radius:3px;margin:6px 0 7px}
+.n24 b{font:700 17px/1.15 var(--head);letter-spacing:-.02em}
+.n24 em{font-style:normal;font-size:13px;color:var(--ink2);margin-top:1px}
+.onboard ul{margin:0;padding-left:20px;font-size:16.5px;line-height:1.45;color:var(--ink2)}
+.onboard li{margin:5px 0}
+.onboard p{margin-top:10px;color:var(--muted);font-size:15.5px}
+@media (max-width:640px){
+  .n24{gap:3px}.n24 span{font-size:11.5px}.n24 b{font-size:12.5px;letter-spacing:-.03em}.n24 em{font-size:11px;letter-spacing:-.02em}
+  .next24{padding:12px 12px 13px;border-radius:22px}
+  .meds{padding:12px 13px}.meds p{font-size:16px}
+}
+@media (prefers-reduced-motion:no-preference){.meds,.next24{animation:pop .3s var(--ease)}}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
@@ -523,8 +549,12 @@ document.documentElement.setAttribute("data-theme",t)})();
       <p class="day" id="dayline"></p>
       <h1 id="headline"></h1>
       <p class="sub" id="sub"></p>
+      <div class="meds" id="meds"></div>
     </div>
-    <div class="facts" id="facts"></div>
+    <div class="rightcol">
+      <div class="facts" id="facts"></div>
+      <div class="next24"><h3>Next 24 hours</h3><div class="n24" id="next24"></div></div>
+    </div>
   </section>
 
   <section class="mapwrap">
@@ -705,12 +735,24 @@ function renderIntro() {
   let h, sub = "";
   const eta = S.eta_landfall, ch = nextChange(t), sh = sheltered(r);
   const trend = ch && !sh ? `Sea ${ch.up ? "builds" : "eases"} to ${LV[ch.l].k.toLowerCase()} ${whenWords(ch.t)}.` : "";
-  if (S.phase === "drake_s") h = `${LV[lv].k} seas on the Drake. Antarctica ${eta ? whenWords(eta) : "tomorrow"}.`;
-  else if (S.phase === "antarctica") h = `In Antarctica: ${day.place}.`;
-  else if (S.phase === "drake_n") h = `${LV[lv].k} seas on the way home.`;
-  else if (S.phase === "beagle") h = d <= 11 ? "Sailing down the Beagle Channel." : "Back in the Beagle Channel.";
+  const hr = x => hourTxt(shipDate(Math.round(x / 3600) * 3600)), onDay = x => dayNum(x) === dayNum(nowS()) ? (shipDate(x).getUTCHours() >= 18 ? " tonight" : " today") : " on " + DOWL[shipDate(x).getUTCDay()];
+  const open24 = [], cells = [];
+  for (let k = 0; k < 8; k++) { const tt = t + k * 10800, rr = at(tt), l = level(rr), s2 = sheltered(rr); cells.push({t: tt, r: rr, l, sh: s2}); if (!s2) open24.push({t: tt, l}); }
+  const maxL = open24.length ? Math.max(...open24.map(x => x.l)) : 0, firstRough = open24.find(x => x.l >= 2), calmAfter = open24.find((x, i) => i > 0 && x.l < 2 && open24[i - 1].l >= 2);
+  if (S.phase === "drake_s" || S.phase === "drake_n") h = `${LV[lv].k} seas right now.`;
+  else if (S.phase === "antarctica") h = `Sheltered water. ${day.place}.`;
+  else if (S.phase === "beagle") h = "Calm water in the Beagle Channel.";
   else h = "In port at Ushuaia.";
-  $("headline").textContent = h; $("sub").textContent = trend;
+  sub = sh ? "No ocean swell here. Wind and cold matter more than waves." : LV[lv].say;
+  let med;
+  if (!open24.length) med = "No open-sea motion expected in the next 24 hours.";
+  else if (lv >= 2 && !sh) med = `If you take seasickness medication, keep taking it as directed.${calmAfter ? ` It should ease to ${LV[calmAfter.l].k.toLowerCase()} around ${hr(calmAfter.t)}${onDay(calmAfter.t)}.` : " No let-up expected in the next 24 hours."}`;
+  else if (firstRough) med = `It turns ${LV[firstRough.l].k.toLowerCase()} around ${hr(firstRough.t)}${onDay(firstRough.t)}. Seasickness medication works best taken before the motion starts, so check your label for how far ahead.`;
+  else if (maxL === 1) med = "Only a gentle sway for the next 24 hours. Most people won't need medication; if you're sensitive, take your usual precautions.";
+  else med = "Calm for the next 24 hours. Nothing to prepare for.";
+  $("meds").innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 20.5a5 5 0 0 1-7-7l7-7a5 5 0 0 1 7 7zM7 10l7 7"/></svg><p><b>Seasickness.</b> ${med} The ship's doctor can advise.</p>`;
+  $("next24").innerHTML = cells.map((c, i) => `<div><span>${i === 0 ? "Now" : hourTxt(shipDate(Math.round(c.t / 3600) * 3600))}</span><i style="background:${LV[c.l].hex}"></i><b>${c.sh ? "calm" : U.wave(c.r.wave)}</b><em>${c.sh ? "sheltered" : LV[c.l].k}</em></div>`).join("");
+  $("headline").textContent = h; $("sub").textContent = sub;
   const f = [];
   f.push([`<i style="background:${LV[lv].c}"></i>${sh ? "Sheltered" : U.wave(r.wave)}`, sh ? "calm water among the islands" : `waves, ${LV[lv].k.toLowerCase()}`]);
   f.push([U.wind(r.wind), `wind, gusts ${U.wind(r.gust)}`]);
@@ -718,9 +760,11 @@ function renderIntro() {
   if (S.eta_landfall && S.to_landfall_nm != null) f.push([`${DOW[shipDate(eta).getUTCDay()]} ${tHour(eta)}`, `Antarctica, ${U.dist(S.to_landfall_nm)} to go`]);
   else f.push([`${S.speed_used_kn} kn`, `speed, ${U.wind(S.speed_used_kn)}`]);
   $("facts").innerHTML = f.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("");
-  const tipTxt = lv >= 2 ? " If you use seasickness medication, keep taking it as directed; it works best before you feel ill." : "";
-  $("onboard").innerHTML = `<h3>On board right now</h3><span class="chip"><i style="background:${LV[lv].c}"></i>${sh ? "Sheltered water" : LV[lv].k}</span><p>${sh ? "Calm water among the islands. Wind and cold matter more than swell here." : LV[lv].say + tipTxt}</p>`
-    + (sh ? "" : `<p>${motionWords(r)}${ch ? ` Next change: ${ch.up ? "builds" : "eases"} to ${LV[ch.l].k.toLowerCase()} ${whenWords(ch.t)}.` : ""}</p>`);
+  const tips = sh ? ["Decks are steady. Dress for wind chill.", "Landings depend on the wind more than the waves."]
+    : lv >= 3 ? ["Stay seated or lying down when you can.", "Keep one hand for the ship at all times.", "Mid-ship and lower decks move the least."]
+    : lv === 2 ? ["Keep one hand free for a rail.", "Fresh air and a view of the horizon help with queasiness.", "Mid-ship and lower decks move the least."]
+    : ["Good time to be out on deck.", "Use handrails on the stairs."];
+  $("onboard").innerHTML = `<h3>Tips for this sea</h3><ul>${tips.map(x => `<li>${x}</li>`).join("")}</ul>` + (sh ? "" : `<p>${motionWords(r)}</p>`);
 }
 
 /* ---------- freshness ---------- */
